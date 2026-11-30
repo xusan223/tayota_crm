@@ -98,4 +98,6 @@ ishlaydi.
 
 ## Deploy
 
-Oracle Cloud'ga joylashtirish va yangilash: [DEPLOYMENT.md](DEPLOYMENT.md).
+Oracle Cloud'ga joylashtirish va yangilash: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+
