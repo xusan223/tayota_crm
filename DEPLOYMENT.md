@@ -19,10 +19,10 @@ Har kecha 02:00 (Toshkent): pg_dump + media arxivi ──▶ serverda 14 kun
 | Region | Germany Central (Frankfurt), `eu-frankfurt-1` |
 | Compartment | `tayota-crm` (akkauntdagi boshqa loyihalardan ajratilgan) |
 | Server | `VM.Standard.E2.1.Micro` (Always Free), Ubuntu 24.04, 1 GB RAM + 2 GB swap |
-| Manzil | https://92-6-237-206.sslip.io (public IP `92.6.237.206`) |
+| Manzil | https://husanprogrammer.uz (zaxira: https://92-6-237-206.sslip.io, public IP `92.6.237.206`) |
 | Tarmoq | VCN `tayota-vcn` 10.20.0.0/16, public subnet, internet gateway |
 | Firewall | Security list: 80 va 443 hamma uchun, 22 faqat admin IP'sidan; serverda iptables |
-| HTTPS | Let's Encrypt (`certbot`, avtomatik yangilanadi), HSTS, secure cookie |
+| HTTPS | Let's Encrypt, bitta sertifikat uchala nom uchun (`certbot`, avtomatik yangilanadi), HSTS, secure cookie |
 | Baza | PostgreSQL 16, faqat unix socket, peer autentifikatsiya (parolsiz) |
 | Zaxira | `tayota-backup.timer` → serverda 14 kun + bucket `tayota-crm-backups`, 30 kun |
 

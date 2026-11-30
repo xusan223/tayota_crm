@@ -3,7 +3,7 @@
 Toyota avtosaloni uchun mijozlar va sotuvlarni boshqarish tizimi (CRM).
 Django 5.2 asosida yozilgan o'quv loyihasi, Oracle Cloud'da ishlaydi.
 
-Jonli tizim: https://92-6-237-206.sslip.io
+Jonli tizim: https://husanprogrammer.uz
 
 ## Imkoniyatlar
 
