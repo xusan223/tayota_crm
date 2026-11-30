@@ -100,4 +100,6 @@ ishlaydi.
 
 Oracle Cloud'ga joylashtirish va yangilash: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
+## Hujjatlar
 
+Texnik topshiriq, dokumentatsiya (Word va PDF) va skrinshotlar: [docs/](docs/).
