@@ -119,4 +119,4 @@ Oracle Cloud'ga joylashtirish va yangilash: [docs/DEPLOYMENT.md](docs/DEPLOYMENT
 
 ## Hujjatlar
 
-Texnik topshiriq, dokumentatsiya (Word va PDF) va skrinshotlar: [docs/](docs/).
+Texnik topshiriq, kurs loyihasi hisoboti (Word va PDF) va skrinshotlar: [docs/](docs/).
