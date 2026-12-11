@@ -23,6 +23,8 @@
         <a href="{% url 'dashboard' %}#tasks" class="nav-tab flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-white/70 hover:bg-white/10" data-tab="tasks">✓ <span>Vazifalar</span>{% if open_task_count %}<span class="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-xs">{{ open_task_count }}</span>{% endif %}</a>
         <a href="{% url 'dashboard' %}#inventory" class="nav-tab flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-white/70 hover:bg-white/10" data-tab="inventory">◈ <span>Avto ombori</span></a>
         {% if role == "director" %}<a href="{% url 'dashboard' %}#kpi" class="nav-tab flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-white/70 hover:bg-white/10" data-tab="kpi">▥ <span>KPI ko‘rsatkichlari</span></a>{% endif %}
+        {% if can_manage_all %}<a href="{% url 'audit-log' %}" class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold {% if request.resolver_match.url_name == 'audit-log' %}bg-toyota text-white{% else %}text-white/70 hover:bg-white/10{% endif %}">☰ <span>Amallar jurnali</span></a>{% endif %}
+        <a href="{% url 'profile' %}" class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile-password' %}bg-toyota text-white{% else %}text-white/70 hover:bg-white/10{% endif %}">⚙ <span>Profil</span></a>
       </nav>
       <div class="mt-auto hidden border-t border-white/10 p-5 text-xs text-white/45 lg:block">Toyota dilerlik markazi<br>CRM boshqaruv tizimi</div>
     </aside>
@@ -32,7 +34,7 @@
         <div><p class="text-xs font-semibold uppercase tracking-[.18em] text-toyota">Dilerlik markazi</p><h1 id="page-title" class="mt-1 text-lg font-bold md:text-xl">{% block page_title %}Dashboard{% endblock %}</h1></div>
         <div class="flex items-center gap-3">
           <span class="hidden rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-toyota md:inline-flex">{{ role_label }}</span>
-          <span class="hidden text-sm font-medium text-slate-600 sm:inline">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <a href="{% url 'profile' %}" class="hidden text-sm font-medium text-slate-600 hover:text-toyota sm:inline">{{ request.user.get_full_name|default:request.user.username }}</a>
           {% if is_administrator %}<a href="{% url 'admin:index' %}" class="hidden rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">Admin panel</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
@@ -61,8 +63,11 @@
       <form method="post" action="{% url 'dashboard' %}" class="space-y-4">
         {% csrf_token %}
         <div><label for="name" class="mb-1.5 block text-sm font-semibold">Ism-familiya</label><input id="name" name="name" required maxlength="150" class="field" placeholder="Masalan, Ali Valiyev"></div>
-        <div><label for="phone" class="mb-1.5 block text-sm font-semibold">Telefon raqami</label><input id="phone" name="phone" type="tel" required maxlength="30" class="field" placeholder="+998 90 123 45 67"></div>
-        <div><label for="interested_car" class="mb-1.5 block text-sm font-semibold">Qiziqqan avtomobil</label><select id="interested_car" name="interested_car" class="field"><option value="">Hozircha tanlanmagan</option>{% for car in cars %}<option value="{{ car.pk }}">{{ car.model_name }} — {{ car.color }} ({{ car.price|floatformat:0 }} so‘m)</option>{% endfor %}</select></div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><label for="phone" class="mb-1.5 block text-sm font-semibold">Telefon raqami</label><input id="phone" name="phone" type="tel" required maxlength="30" class="field" placeholder="+998 90 123 45 67"></div>
+          <div><label for="source" class="mb-1.5 block text-sm font-semibold">Qayerdan keldi</label><select id="source" name="source" class="field"><option value="">Tanlanmagan</option>{% for value, label in customer_sources %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        </div>
+        <div><label for="interested_car" class="mb-1.5 block text-sm font-semibold">Qiziqqan avtomobil</label><select id="interested_car" name="interested_car" class="field"><option value="">Hozircha tanlanmagan</option>{% for car in cars %}<option value="{{ car.pk }}">{{ car.model_name }} — {{ car.color }} ({{ car.price|floatformat:0 }} so‘m){% if car.status != "Omborda" %} · {{ car.status|lower }}{% endif %}</option>{% endfor %}</select></div>
         <div class="grid gap-4 sm:grid-cols-2">
           {% if can_assign_deals %}
           <div><label for="manager" class="mb-1.5 block text-sm font-semibold">Mas’ul menejer</label><select id="manager" name="manager" required class="field"><option value="">Menejer tanlang</option>{% for manager in managers %}<option value="{{ manager.pk }}">{{ manager.get_full_name|default:manager.username }}</option>{% endfor %}</select></div>
@@ -71,12 +76,12 @@
           {% endif %}
           <div><label for="total_price" class="mb-1.5 block text-sm font-semibold">Bitim summasi (so‘m)</label><input id="total_price" name="total_price" type="number" min="0" step="0.01" required class="field" placeholder="0"></div>
         </div>
-        <p class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Yangi bitim “Yangi Lid” bosqichida ochiladi. Xodimlar faqat o‘z bitimlarini ko‘radi; direktor barcha bitimlarni kuzatadi va mas’ul menejerni belgilaydi. Administrator xodimlar rolini admin paneldan tayinlaydi.</p>
+        <p class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Yangi bitim “Yangi Lid” bosqichida ochiladi. Shu telefon raqami bilan mijoz bazada bo‘lsa, takroriy mijoz ochilmaydi — yangi bitimni mavjud mijoz kartochkasidan oching. Bitim “Shartnoma” bosqichiga o‘tganda tanlangan avtomobil avtomatik band qilinadi.</p>
         <div class="flex justify-end gap-3 pt-2"><button type="button" data-close-modal class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Bekor qilish</button><button type="submit" class="rounded-xl bg-toyota px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700">Saqlash</button></div>
       </form>
     </div>
   </div>
 
-  <script src="{% static 'crm/js/app.js' %}?v=3" defer></script>
+  <script src="{% static 'crm/js/app.js' %}?v=4" defer></script>
 </body>
 </html>

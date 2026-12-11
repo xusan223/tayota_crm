@@ -78,11 +78,17 @@ def build_invoice_pdf(deal, issued_by):
     pdf.drawString(left + 260, y + 2, "RANG")
     pdf.drawRightString(right - 12, y + 2, "SUMMA")
 
-    car = deal.customer.interested_car
+    car = deal.display_car
     y -= 34
     pdf.setFillColor(INK)
     pdf.setFont("Helvetica", 11)
     pdf.drawString(left + 12, y, f"Toyota {car.model_name}" if car else "Avtomobil tanlanmagan")
+    if car and car.vin:
+        pdf.setFillColor(MUTED)
+        pdf.setFont("Helvetica", 8)
+        pdf.drawString(left + 12, y - 11, f"VIN: {car.vin}")
+        pdf.setFillColor(INK)
+        pdf.setFont("Helvetica", 11)
     pdf.drawString(left + 260, y, car.color if car else "—")
     pdf.drawRightString(right - 12, y, format_sum(deal.total_price))
     pdf.setStrokeColor(RULE)
@@ -103,4 +109,104 @@ def build_invoice_pdf(deal, issued_by):
 
     pdf.showPage()
     pdf.save()
+    return buffer.getvalue()
+
+
+def contract_number(deal):
+    return f"S-{deal.pk:05d}"
+
+
+def build_contract_pdf(deal, issued_by):
+    """Return a purchase-sale agreement for ``deal`` as PDF bytes."""
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from xml.sax.saxutils import escape
+
+    buffer = BytesIO()
+    number = contract_number(deal)
+    issued_at = timezone.localtime()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        title=f"Shartnoma {number} — {deal.customer.name}",
+        author="Toyota CRM",
+    )
+    base = ParagraphStyle("base", fontName="Helvetica", fontSize=10.5, leading=15)
+    title = ParagraphStyle("title", parent=base, fontName="Helvetica-Bold", fontSize=15,
+                           leading=20, alignment=1)
+    centered = ParagraphStyle("centered", parent=base, alignment=1, textColor=MUTED)
+    heading = ParagraphStyle("heading", parent=base, fontName="Helvetica-Bold",
+                             spaceBefore=8, spaceAfter=2)
+
+    def p(text, style=base):
+        return Paragraph(text, style)
+
+    car = deal.display_car
+    customer = deal.customer
+    manager = deal.manager.get_full_name() or deal.manager.username
+    car_line = "Avtomobil tanlanmagan"
+    if car:
+        car_line = f"Toyota {escape(car.model_name)}"
+        if car.trim:
+            car_line += f", {escape(car.trim)}"
+        if car.year:
+            car_line += f", {car.year}-yil"
+        car_line += f", rangi: {escape(car.color)}"
+        if car.vin:
+            car_line += f", VIN: {escape(car.vin)}"
+    paid = deal.paid_total
+
+    story = [
+        p(f"AVTOMOBIL OLDI-SOTDI SHARTNOMASI No. {number}", title),
+        p(f"Sana: {issued_at:%d.%m.%Y}", centered),
+        Spacer(1, 10),
+        p(
+            "<b>Sotuvchi:</b> Toyota dilerlik markazi (keyingi o‘rinlarda “Sotuvchi”), "
+            f"vakili — menejer {escape(manager)}."
+        ),
+        p(
+            f"<b>Xaridor:</b> {escape(customer.name)}, telefon: {escape(customer.phone)}"
+            + (f", manzil: {escape(customer.address)}" if customer.address else "")
+            + " (keyingi o‘rinlarda “Xaridor”)."
+        ),
+        p("1. Shartnoma predmeti", heading),
+        p(f"1.1. Sotuvchi Xaridorga quyidagi avtomobilni sotadi: {car_line}."),
+        p("1.2. Avtomobil yangi, texnik jihatdan soz holatda, barcha hujjatlari bilan topshiriladi."),
+        p("2. Narx va to‘lov tartibi", heading),
+        p(f"2.1. Avtomobilning umumiy narxi: <b>{format_sum(deal.total_price)}</b>."),
+        p(f"2.2. To‘lov turi: {deal.get_payment_type_display()}."),
+        p(
+            f"2.3. Shartnoma tuzilgan kunga qadar to‘langan: {format_sum(paid)}; "
+            f"qolgan summa: {format_sum(max(deal.total_price - paid, Decimal('0')))}."
+        ),
+        p("2.4. To‘lov to‘liq amalga oshirilgach avtomobil Xaridorga topshiriladi."),
+        p("3. Tomonlarning majburiyatlari", heading),
+        p("3.1. Sotuvchi avtomobilni kelishilgan muddatda va to‘liq komplektda topshiradi."),
+        p("3.2. Xaridor 2-bo‘limda ko‘rsatilgan summani belgilangan tartibda to‘laydi."),
+        p("3.3. Avtomobilga ishlab chiqaruvchining kafolati beriladi."),
+        p("4. Yakuniy qoidalar", heading),
+        p("4.1. Shartnoma ikki nusxada tuzilib, imzolangan kundan kuchga kiradi."),
+        p("4.2. Nizolar muzokara yo‘li bilan, kelishilmasa qonunchilikka muvofiq hal qilinadi."),
+        Spacer(1, 26),
+    ]
+    signatures = Table(
+        [
+            [p("<b>Sotuvchi</b>"), p("<b>Xaridor</b>")],
+            [p(escape(manager)), p(escape(customer.name))],
+            [p("_______________________ (imzo)"), p("_______________________ (imzo)")],
+        ],
+        colWidths=[85 * mm, 85 * mm],
+    )
+    signatures.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                    ("TOPPADDING", (0, 2), (-1, 2), 18)]))
+    story.append(signatures)
+    story.append(Spacer(1, 24))
+    issuer = issued_by.get_full_name() or issued_by.username
+    story.append(p(f"Hujjat Toyota CRM tizimida tayyorlandi · {escape(issuer)}", centered))
+    doc.build(story)
     return buffer.getvalue()

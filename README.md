@@ -7,23 +7,40 @@ Jonli tizim: https://husanprogrammer.uz
 
 ## Imkoniyatlar
 
-- **Mijozlar va lidlar** — yangi mijoz qiziqqan avtomobili va bitim summasi
-  bilan birga "Yangi Lid" bitimi sifatida qo'shiladi.
-- **Sotuv voronkasi (Kanban)** — bitimni tugma bilan keyingi yoki oldingi
-  bosqichga o'tkazish: Yangi Lid → Muloqot qilindi → Test-Drayv → Shartnoma →
-  Sotildi.
-- **Mijoz kartochkasi** — mijozning bitimlari, muloqot tarixi (izohlar),
-  vazifalari va hujjatlari bitta sahifada.
-- **Vazifalar** — qo'ng'iroq, test-drayv, uchrashuv; muddati o'tganlari
-  ajratib ko'rsatiladi.
-- **Invoice PDF** — "Shartnoma" va "Sotildi" bosqichidagi bitim uchun PDF
-  yaratiladi va saqlanadi; yuklab olish faqat ruxsati borlarga.
-- **Qidiruv** — mijozni ism yoki telefon bo'yicha topish.
-- **Excel eksport** — bitimlar va mijozlar `.xlsx` faylga.
-- **Avtomobillar ombori** — model, rang, narx, holat; direktor va
-  administrator tahrirlaydi.
-- **Direktor KPI va grafiklar** — bosqichlar bo'yicha bitimlar, modellar
-  bo'yicha tushum, xodimlar bo'yicha sotuvlar, konversiya.
+- **Mijozlar va lidlar** — yangi mijoz qiziqqan avtomobili, bitim summasi va
+  qayerdan kelgani (Instagram, sayt, tavsiya…) bilan "Yangi Lid" bitimi
+  sifatida qo'shiladi. Bir telefon raqami ikki marta kiritilmaydi (formatidan
+  qat'i nazar); mavjud mijozga yangi bitim kartochkadan ochiladi.
+- **Sotuv voronkasi (Kanban)** — Yangi Lid → Muloqot qilindi → Test-Drayv →
+  Shartnoma → Sotildi; sotib olmagan mijoz sababi bilan "Yo'qotildi" deb
+  belgilanadi va keyin qayta ochilishi mumkin. Har bir bosqich o'zgarishi
+  (kim, qachon) tarixda saqlanadi.
+- **Avtomobil band qilish** — bitim "Shartnoma"ga o'tganda uning avtomobili
+  avtomatik "Band qilingan", "Sotildi"da "Sotilgan" bo'ladi, orqaga qaytsa
+  omborga qaytadi; bitta avtomobil ikki bitimga biriktirilmaydi.
+- **Mijoz kartochkasi** — mijoz ma'lumotlarini tahrirlash, bitimlar (summa,
+  avtomobil, to'lov turi, menejer), to'lovlar, hujjatlar, muloqot tarixi va
+  vazifalar bitta sahifada.
+- **To'lovlar** — avans, karta, bank o'tkazmasi, kredit, trade-in; to'langan
+  va qolgan summa, ortiqcha to'lov qabul qilinmaydi.
+- **Hujjatlar** — invoice va oldi-sotdi shartnomasi PDF; pasport nusxasi va
+  boshqa fayllarni yuklash (PDF/JPG/PNG/Word, 8 MB gacha).
+- **Vazifalar** — qo'ng'iroq, test-drayv, uchrashuv; tahrirlash, o'chirish,
+  oylik kalendar; muddati o'tganlari ajratib ko'rsatiladi.
+- **Telegram bot** — vazifa muddatidan 1 soat oldin eslatma, parolni tiklash
+  havolasi, sayt ishlamay qolsa administratorga xabar.
+- **Qidiruv** — mijozni ism yoki telefon (istalgan formatda) bo'yicha topish;
+  mijozlar ro'yxati sahifalarga bo'lingan.
+- **Excel eksport** — bitimlar, mijozlar va to'lovlar `.xlsx` faylga.
+- **Avtomobillar ombori** — model, komplektatsiya, yil, rang, VIN, narx,
+  holat; direktor va administrator tahrirlaydi.
+- **Direktor KPI** — davr filtri (shu oy, o'tgan oy, shu yil, barcha vaqt),
+  oylik reja va bajarilishi, lid manbalari, yo'qotish sabablari, modellar va
+  xodimlar bo'yicha sotuvlar, konversiya.
+- **Amallar jurnali** — kim nimani o'zgartirganini direktor va administrator
+  ko'radi.
+- **Profil** — ism, email, parolni o'zgartirish, Telegram'ni ulash;
+  login sahifasida "Parolni unutdingizmi?".
 - **Rollar**:
   - *Xodim* — faqat o'z mijozlari, bitimlari va vazifalari bilan ishlaydi;
   - *Direktor* — hamma bitimlarni ko'radi, lidlarni taqsimlaydi, KPI;

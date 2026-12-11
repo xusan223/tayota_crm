@@ -87,7 +87,7 @@ class Command(BaseCommand):
             "Saidova",
         ]
         car_names = list(cars)
-        stages = [stage for stage, _ in Deal.Stage.choices]
+        stages = list(Deal.PIPELINE)
         customer_count = Customer.objects.count()
         sequence = 1
         while customer_count < 100:

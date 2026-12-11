@@ -1,0 +1,7 @@
+[Unit]
+Description=Toyota CRM site monitor
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tayota-healthcheck

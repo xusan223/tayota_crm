@@ -66,6 +66,32 @@ sudo bash /srv/tayota_crm/deploy/oracle/update.sh
 GitHub'dan oxirgi kodni oladi, kutubxonalarni o'rnatadi, migratsiya va
 `collectstatic` qiladi, servisni qayta ishga tushiradi.
 
+## Telegram bot va monitoring
+
+1. Telegram'da @BotFather → `/newbot`, token va bot nomini oling.
+2. `/etc/tayota-crm.env` ga yozing:
+   ```
+   TELEGRAM_BOT_TOKEN=123456:ABC...
+   TELEGRAM_BOT_USERNAME=toyota_crm_bot
+   TELEGRAM_ALERT_CHAT_ID=<administrator chat ID>
+   ```
+3. `sudo systemctl restart tayota-crm` qiling.
+
+Xodimlar CRM'dagi **Profil → Telegram'ni ulash** tugmasi orqali botga
+ulanadi (`tayota-telegram.timer` har 2 daqiqada ulanishlarni tasdiqlaydi va
+vazifa eslatmalarini yuboradi). Ulangandan keyin "Parolni unutdingizmi?"
+havolasi ham Telegram'ga keladi. `TELEGRAM_ALERT_CHAT_ID` — administrator
+botga yozgach, `sudo tayota-manage shell -c "from crm.models import StaffProfile as S; print(S.objects.exclude(telegram_chat_id='').values_list('user__username','telegram_chat_id'))"`
+bilan ko'rinadi.
+
+`tayota-healthcheck.timer` har 5 daqiqada `/health/` ni tekshiradi; sayt
+javob bermasa servisni qayta ishga tushiradi va Telegram'ga xabar yuboradi.
+Server butunlay o'chib qolishini sezish uchun tashqi monitor (masalan,
+UptimeRobot) ni `https://husanprogrammer.uz/health/` ga ulang.
+
+Email orqali parol tiklash uchun ixtiyoriy: `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+
 ## Foydali buyruqlar
 
 ```bash

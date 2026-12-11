@@ -44,7 +44,10 @@ function switchTab(name, { updateHash = true } = {}) {
 function initialTab() {
   const fromHash = location.hash.slice(1);
   if (hasPanel(fromHash)) return fromHash;
-  if (new URLSearchParams(location.search).has("q")) return "customers";
+  const params = new URLSearchParams(location.search);
+  if (params.has("q") || params.has("page")) return "customers";
+  if ((params.has("period") || params.has("plan_month")) && hasPanel("kpi")) return "kpi";
+  if (params.has("month")) return "tasks";
   return "dashboard";
 }
 

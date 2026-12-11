@@ -1,0 +1,38 @@
+{% extends "crm/base.html" %}
+
+{% block title %}Amallar jurnali | Toyota CRM{% endblock %}
+{% block page_title %}Amallar jurnali{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
+  <div><h2 class="text-2xl font-extrabold">Kim nimani o‘zgartirdi</h2><p class="mt-1 text-sm text-slate-500">Bitimlar, to‘lovlar, hujjatlar, vazifalar, ombor va mijoz ma’lumotlaridagi o‘zgarishlar</p></div>
+  <form method="get" class="flex flex-wrap gap-2" role="search">
+    <label for="log-user" class="sr-only">Xodim</label>
+    <select id="log-user" name="user" class="field w-48"><option value="">Barcha xodimlar</option>{% for user in users %}<option value="{{ user.pk }}"{% if selected_user == user.pk|stringformat:"s" %} selected{% endif %}>{{ user.get_full_name|default:user.username }}</option>{% endfor %}</select>
+    <label for="log-q" class="sr-only">Qidirish</label>
+    <input id="log-q" name="q" value="{{ query }}" placeholder="Mijoz yoki amal…" class="field w-56">
+    <button type="submit" class="rounded-xl bg-ink px-4 py-2.5 text-sm font-bold text-white">Filtrlash</button>
+    {% if query or selected_user %}<a href="{% url 'audit-log' %}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Tozalash</a>{% endif %}
+  </form>
+</div>
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-x-auto"><table class="w-full min-w-[720px] text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-5 py-4">Vaqt</th><th class="px-5 py-4">Xodim</th><th class="px-5 py-4">Amal</th><th class="px-5 py-4">Mijoz</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for entry in entries %}
+      <tr class="hover:bg-slate-50"><td class="whitespace-nowrap px-5 py-3 text-slate-500">{{ entry.created_at|date:"d.m.Y H:i" }}</td><td class="px-5 py-3 font-semibold">{{ entry.user.get_full_name|default:entry.user.username|default:"—" }}</td><td class="px-5 py-3">{{ entry.message }}</td><td class="px-5 py-3">{% if entry.customer %}<a href="{% url 'customer-detail' entry.customer_id %}" class="font-semibold hover:text-toyota">{{ entry.customer.name }}</a>{% else %}—{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="px-5 py-12 text-center text-slate-500">Yozuvlar yo‘q.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if entries.paginator.num_pages > 1 %}
+  <nav class="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm" aria-label="Sahifalar">
+    <span class="text-slate-500">{{ entries.paginator.count }} ta yozuv</span>
+    <span class="flex gap-2">
+      {% if entries.has_previous %}<a href="?user={{ selected_user }}&amp;q={{ query|urlencode }}&amp;page={{ entries.previous_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold hover:bg-slate-50">← Oldingi</a>{% endif %}
+      <span class="px-2 py-1.5 text-slate-500">{{ entries.number }} / {{ entries.paginator.num_pages }}</span>
+      {% if entries.has_next %}<a href="?user={{ selected_user }}&amp;q={{ query|urlencode }}&amp;page={{ entries.next_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold hover:bg-slate-50">Keyingi →</a>{% endif %}
+    </span>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

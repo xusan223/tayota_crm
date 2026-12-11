@@ -1,0 +1,7 @@
+[Unit]
+Description=Toyota CRM Telegram bot (account linking and task reminders)
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tayota-manage telegram_worker

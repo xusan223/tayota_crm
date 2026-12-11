@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Site monitor: checks /health/ through nginx and sends a Telegram message
+# when the site goes down and when it recovers. Runs every 5 minutes from
+# tayota-healthcheck.timer. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_ALERT_CHAT_ID
+# in /etc/tayota-crm.env; without them it only logs.
+#
+# It cannot report a server that is completely off; for that use an outside
+# monitor (for example UptimeRobot) on https://<domain>/health/.
+set -uo pipefail
+set -a; . /etc/tayota-crm.env; set +a
+
+state_file=/var/lib/tayota-crm/health.state
+host=$(echo "${DJANGO_ALLOWED_HOSTS:-localhost}" | cut -d, -f1)
+previous=$(cat "$state_file" 2>/dev/null || echo up)
+
+ok=down
+for _ in 1 2 3; do
+  if curl -fsS --max-time 10 --resolve "$host:443:127.0.0.1" "https://$host/health/" 2>/dev/null | grep -q '"ok"'; then
+    ok=up
+    break
+  fi
+  sleep 10
+done
+
+notify() {
+  echo "$1"
+  if [[ -n "${TELEGRAM_BOT_TOKEN:-}" && -n "${TELEGRAM_ALERT_CHAT_ID:-}" ]]; then
+    curl -fsS --max-time 15 -o /dev/null \
+      --data-urlencode "chat_id=${TELEGRAM_ALERT_CHAT_ID}" \
+      --data-urlencode "text=$1" \
+      "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" || true
+  fi
+}
+
+if [[ "$ok" != "$previous" ]]; then
+  if [[ "$ok" == down ]]; then
+    systemctl restart tayota-crm.service || true
+    notify "🔴 Toyota CRM ishlamayapti ($host, $(date '+%d.%m %H:%M')). Servis qayta ishga tushirildi; loglar: journalctl -u tayota-crm"
+  else
+    notify "🟢 Toyota CRM yana ishlayapti ($host, $(date '+%d.%m %H:%M'))."
+  fi
+fi
+echo "$ok" > "$state_file"

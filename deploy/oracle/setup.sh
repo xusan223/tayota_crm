@@ -97,6 +97,11 @@ DJANGO_SECURE_SSL_REDIRECT=False
 # Optional: Object Storage pre-authenticated request URL (ends with /o/)
 # for off-server copies of the nightly backup.
 BACKUP_PAR_URL=
+# Optional: Telegram bot from @BotFather for reminders, password-reset links
+# and site-down alerts (TELEGRAM_ALERT_CHAT_ID = the administrator's chat).
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_BOT_USERNAME=
+TELEGRAM_ALERT_CHAT_ID=
 EOF
   umask 022
 else
@@ -108,6 +113,7 @@ chmod 640 "$ENV_FILE"
 
 install -m 755 "$HERE/tayota-manage" /usr/local/bin/tayota-manage
 install -m 755 "$HERE/tayota-backup" /usr/local/bin/tayota-backup
+install -m 755 "$HERE/tayota-healthcheck" /usr/local/bin/tayota-healthcheck
 
 log "Migrate and collect static files"
 tayota-manage migrate --noinput
@@ -118,12 +124,15 @@ log "Services"
 install -m 644 "$HERE/tayota-crm.service" /etc/systemd/system/tayota-crm.service
 install -m 644 "$HERE/tayota-backup.service" /etc/systemd/system/tayota-backup.service
 install -m 644 "$HERE/tayota-backup.timer" /etc/systemd/system/tayota-backup.timer
+for unit in tayota-telegram.service tayota-telegram.timer tayota-healthcheck.service tayota-healthcheck.timer; do
+  install -m 644 "$HERE/$unit" "/etc/systemd/system/$unit"
+done
 sed "s|__SERVER_NAME__|$SERVER_NAME|g" "$HERE/nginx.conf" > /etc/nginx/sites-available/tayota-crm
 ln -sf /etc/nginx/sites-available/tayota-crm /etc/nginx/sites-enabled/tayota-crm
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl daemon-reload
-systemctl enable --now tayota-crm.service tayota-backup.timer
+systemctl enable --now tayota-crm.service tayota-backup.timer tayota-telegram.timer tayota-healthcheck.timer
 systemctl restart tayota-crm.service
 systemctl reload nginx
 
