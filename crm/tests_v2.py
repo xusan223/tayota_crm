@@ -13,7 +13,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -460,3 +460,43 @@ class TelegramWorkerTests(Base):
         self.client.post(reverse("profile-telegram"), {"action": "link"})
         response = self.client.get(reverse("profile"))
         self.assertContains(response, "https://t.me/crm_bot?start=")
+
+
+class StaleLoginFormTests(TestCase):
+    """Signing in rotates the CSRF token: a second submit must not show 403."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="stale-login", password="safe-test-password"
+        )
+        self.client = Client(enforce_csrf_checks=True)
+
+    def post_login(self, token):
+        return self.client.post(
+            reverse("login"),
+            {"username": "stale-login", "password": "safe-test-password",
+             "csrfmiddlewaretoken": token},
+        )
+
+    def test_second_submit_after_login_goes_to_dashboard(self):
+        self.client.get(reverse("login"))
+        old_token = self.client.cookies["csrftoken"].value
+        self.assertRedirects(self.post_login(old_token), reverse("dashboard"),
+                             fetch_redirect_response=False)
+        # Same form submitted again with the token from before signing in.
+        self.client.cookies["csrftoken"] = old_token
+        response = self.post_login(old_token)
+        self.assertNotEqual(response.status_code, 403)
+        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+
+    def test_stale_form_when_signed_out_reopens_login(self):
+        response = self.post_login("stale-token-that-does-not-match-anything-0123456789")
+        self.assertRedirects(response, f"{reverse('login')}?expired=1",
+                             fetch_redirect_response=False)
+        page = self.client.get(response["Location"])
+        self.assertContains(page, "Sahifa eskirgan edi")
+
+    def test_other_forms_still_reject_bad_token(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("profile"), {"csrfmiddlewaretoken": "bad"})
+        self.assertEqual(response.status_code, 403)

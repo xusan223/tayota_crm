@@ -150,6 +150,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
+# A stale login form (double click, Back button) must not end in a 403.
+CSRF_FAILURE_VIEW = "crm.views.csrf_failure"
 LOGOUT_REDIRECT_URL = "login"
 PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links work for one hour
 

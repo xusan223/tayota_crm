@@ -1363,3 +1363,25 @@ def export_excel(request):
         f'attachment; filename="toyota-crm-{timezone.localdate():%Y-%m-%d}.xlsx"'
     )
     return response
+
+
+# --------------------------------------------------------------------------
+# CSRF failures
+# --------------------------------------------------------------------------
+
+def csrf_failure(request, reason=""):
+    """Handle a form posted with an outdated CSRF token.
+
+    Signing in rotates the CSRF token, so a second click on "Kirish", the
+    Back button or another open login tab posts a stale token. For the login
+    form this is harmless: send a signed-in user to the CRM and anyone else
+    back to a fresh login form instead of a bare 403 page. Every other form
+    keeps Django's normal 403 response.
+    """
+    if request.method == "POST" and request.path == reverse("login"):
+        if request.user.is_authenticated:
+            return redirect(settings.LOGIN_REDIRECT_URL)
+        return redirect(f"{reverse('login')}?expired=1")
+    from django.views.csrf import csrf_failure as default_csrf_failure
+
+    return default_csrf_failure(request, reason=reason)

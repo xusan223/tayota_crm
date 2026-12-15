@@ -43,7 +43,13 @@
             </div>
           {% endif %}
 
-          <form method="post" class="mt-7 space-y-5">
+          {% if request.GET.expired and not form.errors %}
+            <div role="status" class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Sahifa eskirgan edi. Iltimos, qaytadan kiring.
+            </div>
+          {% endif %}
+
+          <form method="post" class="mt-7 space-y-5" onsubmit="if (this.dataset.sent) return false; this.dataset.sent = '1'; this.querySelector('button[type=submit]').disabled = true;">
             {% csrf_token %}
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
             <div>
@@ -67,5 +73,15 @@
       </section>
     </div>
   </main>
+  <script>
+    // Back button restores the page from cache: let the form be sent again.
+    addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      document.querySelectorAll("form[data-sent]").forEach(function (form) {
+        delete form.dataset.sent;
+        form.querySelector("button[type=submit]").disabled = false;
+      });
+    });
+  </script>
 </body>
 </html>
